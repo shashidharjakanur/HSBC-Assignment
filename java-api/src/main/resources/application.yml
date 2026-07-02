@@ -7,4 +7,8 @@ spring:
 
 ml:
   api:
-    url: http://localhost:8000/predict
+    url: ${ML_API_URL:http://localhost:8000/predict}
+
+market:
+  dataset:
+    path: ${MARKET_DATASET_PATH:../data/training_properties.csv}

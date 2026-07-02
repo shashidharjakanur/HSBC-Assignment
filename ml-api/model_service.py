@@ -19,8 +19,10 @@ class HousingPriceModel:
         dataframe = pd.DataFrame(input_data)
 
         prediction = self.model.predict(dataframe)
+        prediction_floor = self.metrics.get("prediction_floor", 0)
+        prediction = [max(float(value), prediction_floor) for value in prediction]
 
-        return prediction.tolist()
+        return prediction
 
     def get_metrics(self):
         return self.metrics

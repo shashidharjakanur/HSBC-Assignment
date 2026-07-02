@@ -151,6 +151,7 @@ For Docker Compose, service URLs are set in `docker-compose.yml`:
 ML_API_URL=http://ml-api:8000/predict
 PYTHON_API_URL=http://python-api:8001
 JAVA_API_URL=http://java-api:8080
+MARKET_DATASET_PATH=/app/data/training_properties.csv
 ```
 
 For local runs, defaults are:
@@ -166,16 +167,18 @@ JAVA_API_URL=http://localhost:8080
 The trained model uses the priced dataset at:
 
 ```text
-ml-api/TestDataForPrediction.csv
+data/training_properties.csv
 ```
 
-The Java market API reads the priced dataset at:
+The Java market API reads the same priced dataset through `MARKET_DATASET_PATH`.
+
+Sample prediction-only records are stored at:
 
 ```text
-java-api/src/main/resources/TestDataForPrediction.csv
+data/sample_properties.csv
 ```
 
-`House Price Dataset.csv` contains feature columns without a `price` target column, so it is suitable as prediction input data but not as supervised training data.
+`data/sample_properties.csv` contains feature columns without a `price` target column, so it is suitable as prediction input data but not as supervised training data.
 
 To retrain the model:
 

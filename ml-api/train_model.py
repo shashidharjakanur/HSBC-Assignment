@@ -1,4 +1,7 @@
 import json
+import os
+from pathlib import Path
+
 import joblib
 import pandas as pd
 
@@ -9,7 +12,8 @@ from sklearn.metrics import r2_score
 from sklearn.model_selection import train_test_split
 
 
-DATASET_PATH = "TestDataForPrediction.csv"
+BASE_PATH = Path(__file__).resolve().parent
+DATASET_PATH = Path(os.getenv("DATASET_PATH", BASE_PATH.parent / "data" / "training_properties.csv"))
 
 TARGET_COLUMN = "price"
 
@@ -41,7 +45,8 @@ metrics = {
     "rmse": float(mean_squared_error(y_test, predictions) ** 0.5),
     "r2_score": float(r2_score(y_test, predictions)),
     "coefficients": dict(zip(X.columns, model.coef_)),
-    "intercept": float(model.intercept_)
+    "intercept": float(model.intercept_),
+    "prediction_floor": float(y.min())
 }
 
 joblib.dump(model, "model.pkl")

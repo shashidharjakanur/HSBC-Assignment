@@ -1,16 +1,27 @@
 package com.housing.java_api.util;
 
 import com.housing.java_api.model.HouseRecord;
-import org.springframework.core.io.ClassPathResource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
 @Component
 public class CsvReaderUtil {
+
+    private final String datasetPath;
+
+    public CsvReaderUtil(
+            @Value("${market.dataset.path:../data/training_properties.csv}") String datasetPath
+    ) {
+        this.datasetPath = datasetPath;
+    }
 
     public List<HouseRecord> loadData() {
 
@@ -18,10 +29,7 @@ public class CsvReaderUtil {
 
         try {
 
-            BufferedReader reader =
-                    new BufferedReader(
-                            new InputStreamReader(
-                                    new ClassPathResource("TestDataForPrediction.csv").getInputStream()));
+            BufferedReader reader = Files.newBufferedReader(resolveDatasetPath());
 
             reader.readLine();
 
@@ -54,6 +62,22 @@ public class CsvReaderUtil {
 
         return records;
 
+    }
+
+    private Path resolveDatasetPath() throws IOException {
+        Path configuredPath = Path.of(datasetPath);
+
+        if (Files.exists(configuredPath)) {
+            return configuredPath;
+        }
+
+        Path localRootPath = Path.of("data", "training_properties.csv");
+
+        if (Files.exists(localRootPath)) {
+            return localRootPath;
+        }
+
+        throw new IOException("Dataset not found at " + configuredPath.toAbsolutePath());
     }
 
 }

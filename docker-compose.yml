@@ -1,6 +1,8 @@
 services:
   ml-api:
-    build: ./ml-api
+    build:
+      context: .
+      dockerfile: ml-api/Dockerfile
     ports:
       - "8000:8000"
 
@@ -14,9 +16,12 @@ services:
       - ml-api
 
   java-api:
-    build: ./java-api
+    build:
+      context: .
+      dockerfile: java-api/Dockerfile
     environment:
       ML_API_URL: http://ml-api:8000/predict
+      MARKET_DATASET_PATH: /app/data/training_properties.csv
     ports:
       - "8080:8080"
     depends_on:

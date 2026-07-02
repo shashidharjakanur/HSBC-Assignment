@@ -2,47 +2,41 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { FeatureForm } from "@/components/FeatureForm";
-import { ValueBars } from "@/components/ValueBars";
+import { PriceBarChart } from "@/components/PriceBarChart";
+import { useToast } from "@/components/ToastProvider";
+import { readableError, requestJson } from "@/lib/client-api";
 import { featureFields } from "@/lib/fields";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import type { EstimateHistoryItem, HouseFeatures, PredictionResponse } from "@/lib/types";
 
-async function postJson<T>(url: string, payload?: unknown): Promise<T> {
-  const response = await fetch(url, {
-    method: payload ? "POST" : "GET",
-    headers: payload ? { "content-type": "application/json" } : undefined,
-    body: payload ? JSON.stringify(payload) : undefined
-  });
-
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw new Error(body.message ?? "Request failed");
-  }
-
-  return response.json() as Promise<T>;
-}
-
 export function EstimatorClient() {
   const [result, setResult] = useState<PredictionResponse | null>(null);
   const [history, setHistory] = useState<EstimateHistoryItem[]>([]);
-  const [error, setError] = useState("");
+  const { showToast } = useToast();
 
   async function refreshHistory() {
-    setHistory(await postJson<EstimateHistoryItem[]>("/api/history"));
+    setHistory(await requestJson<EstimateHistoryItem[]>("/api/history"));
   }
 
   useEffect(() => {
-    refreshHistory().catch(() => setHistory([]));
-  }, []);
+    refreshHistory().catch((caught) => {
+      setHistory([]);
+      showToast(readableError(caught, "Could not load estimate history."));
+    });
+  }, [showToast]);
 
   async function handleEstimate(features: HouseFeatures) {
-    setError("");
     try {
-      const prediction = await postJson<PredictionResponse>("/api/estimate", features);
+      const prediction = await requestJson<PredictionResponse>("/api/estimate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(features)
+      });
       setResult(prediction);
       await refreshHistory();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Prediction failed");
+      const message = readableError(caught, "Prediction failed.");
+      showToast(message);
     }
   }
 
@@ -63,7 +57,6 @@ export function EstimatorClient() {
         <div className="mt-5">
           <FeatureForm submitLabel="Estimate price" onSubmit={handleEstimate} />
         </div>
-        {error ? <p className="mt-4 text-sm text-red-700">{error}</p> : null}
       </section>
 
       <section className="rounded-md border border-line bg-white p-5 shadow-panel">
@@ -76,8 +69,8 @@ export function EstimatorClient() {
         </div>
         {comparisonData.length ? (
           <div className="mt-5">
-            <h3 className="mb-3 text-sm font-semibold text-ink">Recent comparison</h3>
-            <ValueBars data={comparisonData} />
+            <h3 className="mb-3 text-sm font-semibold text-ink">Side-by-side comparison</h3>
+            <PriceBarChart data={comparisonData} />
           </div>
         ) : null}
       </section>
@@ -88,6 +81,7 @@ export function EstimatorClient() {
           <table className="min-w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line">
+                <th className="py-2 pr-4">Estimate</th>
                 <th className="py-2 pr-4">Price</th>
                 {featureFields.map((field) => (
                   <th key={field.name} className="py-2 pr-4 font-semibold">
@@ -99,6 +93,7 @@ export function EstimatorClient() {
             <tbody>
               {history.map((item, index) => (
                 <tr key={`${item.prediction.predicted_price}-${index}`} className="border-b border-line">
+                  <td className="py-2 pr-4 font-semibold text-ink">Estimate {index + 1}</td>
                   <td className="py-2 pr-4 font-semibold text-teal">
                     {formatCurrency(item.prediction.predicted_price)}
                   </td>
@@ -111,7 +106,7 @@ export function EstimatorClient() {
               ))}
               {!history.length ? (
                 <tr>
-                  <td className="py-4 text-gray-600" colSpan={featureFields.length + 1}>
+                  <td className="py-4 text-gray-600" colSpan={featureFields.length + 2}>
                     No estimates yet.
                   </td>
                 </tr>
