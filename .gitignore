@@ -1,0 +1,11 @@
+**/__pycache__/
+*.pyc
+*.log
+
+portal/.next/
+portal/node_modules/
+
+java-api/target/
+
+TECHNICAL_EXPLANATION.md
+Interview Tasks.txt
