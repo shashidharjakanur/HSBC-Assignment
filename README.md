@@ -115,8 +115,7 @@ ML API:
 
 - `GET /health`
 - `GET /model-info`
-- `POST /predict`
-- `POST /predict/batch`
+- `POST /predict` for single property estimates and batch estimates using `{ "properties": [...] }`
 
 Python Estimator API:
 

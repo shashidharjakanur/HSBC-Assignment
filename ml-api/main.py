@@ -33,26 +33,22 @@ def model_info():
 
 
 @app.post("/predict")
-def predict(property_details: HouseFeatures):
+def predict(request: HouseFeatures | BatchPredictionRequest):
+
+    if isinstance(request, BatchPredictionRequest):
+        records = [
+            property_details.model_dump()
+            for property_details in request.properties
+        ]
+
+        return {
+            "predictions": model_service.predict(records)
+        }
 
     prediction = model_service.predict(
-        [property_details.model_dump()]
+        [request.model_dump()]
     )
 
     return {
         "predicted_price": prediction[0]
-    }
-
-@app.post("/predict/batch")
-def batch_predict(request: BatchPredictionRequest):
-
-    records = [
-        property.model_dump()
-        for property in request.properties
-    ]
-
-    predictions = model_service.predict(records)
-
-    return {
-        "predictions": predictions
     }
