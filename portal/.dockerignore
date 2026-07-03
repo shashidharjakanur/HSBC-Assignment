@@ -1,0 +1,4 @@
+node_modules
+.next
+portal.out.log
+portal.err.log

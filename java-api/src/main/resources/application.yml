@@ -1,0 +1,20 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: java-api
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+ml:
+  api:
+    url: ${ML_API_URL:http://localhost:8000/predict}
+
+market:
+  dataset:
+    path: ${MARKET_DATASET_PATH:../data/training_properties.csv}
